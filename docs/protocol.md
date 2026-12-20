@@ -37,6 +37,6 @@ Other fields are not used to infer capabilities. The **state-version field is no
 
 A matching type response cannot establish universal compatibility across rebranded models. A subsequent state query confirms reported power/channels, not measured physical light output. A socket write alone is not device acknowledgement.
 
-Only explicitly registered private IPv4 addresses and fixed TCP 5577 are used. Registration sends one read-only query before saving. Registered bulbs are queried periodically while a browser is connected. User actions and scheduled timers produce control writes; startup does not replay them.
+Only explicitly registered private IPv4 addresses and fixed TCP 5577 are used. Registration sends one read-only query before saving. Registered bulbs are queried periodically while a browser is connected. After every control write the bulb is also read back (about 0.25 s, 0.85 s and 2 s later); while it does not report the requested power or channels, the command is resent on a new connection, up to two times. A newer command for the same bulb replaces the check. If the bulb still disagrees, it is marked `not-applied` with an error. User actions and scheduled timers produce control writes; startup does not replay them.
 
 Packet encoding/parsing, transport/state, and the HTTP API are separate modules so additional profiles can be implemented explicitly.

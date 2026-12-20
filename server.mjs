@@ -103,7 +103,7 @@ export async function createApp({dataDir=process.env.LUMA_DATA_DIR||path.join(RO
  });
  const polling=setInterval(()=>{if(clients.size)bulbs.refresh().catch(()=>{});},2500);
  const heartbeat=setInterval(()=>{for(const client of clients)client.write(': keepalive\n\n');},15000);polling.unref();heartbeat.unref();
- return {server,bulbs,state,close:async()=>{clearInterval(polling);clearInterval(heartbeat);clearTimeout(broadcast);for(const timer of timers.values())clearTimeout(timer.handle);for(const client of clients)client.end();closeConnections();await new Promise(resolve=>server.close(resolve));await saving;}};
+ return {server,bulbs,state,close:async()=>{bulbs.stop();clearInterval(polling);clearInterval(heartbeat);clearTimeout(broadcast);for(const timer of timers.values())clearTimeout(timer.handle);for(const client of clients)client.end();closeConnections();await new Promise(resolve=>server.close(resolve));await saving;}};
 }
 export async function start({demo=false}={}){
  const app=await createApp({demo}),host=process.env.LUMA_HOST||'127.0.0.1',port=Number(process.env.LUMA_PORT||3777);
